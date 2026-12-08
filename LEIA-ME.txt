@@ -1,0 +1,17 @@
+TUPÃ DRIVE · projeto acadêmico de Thiago Emanuel Matias Góes Silva (IFPA)
+
+COMO VER O SITE COM AS FOTOS
+1. Descompacte esta pasta no computador.
+2. Abra o arquivo index.html no Chrome, Edge ou Firefox (precisa de internet).
+   As fotos dos carros são puxadas da Wikimedia Commons na hora, com o crédito
+   de cada fotógrafo na ficha do carro.
+
+COMO PUBLICAR NA INTERNET (grátis)
+- Netlify Drop: entre em app.netlify.com/drop e arraste esta pasta inteira.
+- Ou GitHub Pages: suba os arquivos em um repositório e ative o Pages.
+
+Se as fotos não carregarem (sem internet ou com bloqueio), o site mostra
+ilustrações dos carros no lugar.
+
+As pastas "src" e o arquivo "build.py" não são necessários para abrir o site:
+são os arquivos de origem usados para montar as páginas.

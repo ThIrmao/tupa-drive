@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tupã Calc</title>
+<meta name="claude:search" content="Calculadora que compara o custo de dois carros da garagem usando o preço local da gasolina, do diesel e da energia, o consumo na cidade e na estrada, os quilômetros rodados por mês e o preço de compra. Mostra gasto mensal, economia, tempo para o elétrico se pagar, Nota Tupã de 0 a 10 e gráfico de custo acumulado.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Figtree:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:24px;align-items:start;margin-top:28px}
+.calc .panel h2{font-size:18px;margin-bottom:12px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fgrid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.carpick{border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface-2)}
+.carpick .lbl{display:flex;align-items:center;gap:8px;font-weight:800}
+.carpick .lbl i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.stack{display:flex;flex-direction:column;gap:16px}
+.mini-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini-cards .tcard{max-width:230px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface)}
+.kpi span{font-size:13px;color:var(--muted);font-weight:700}
+.kpi b{display:block;font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums;margin-top:2px}
+.save-box{background:linear-gradient(120deg,#0C4E33,#14703F);color:#EAF5EE;border-radius:16px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--amber) calc(var(--v)*1%),rgba(255,255,255,.15) 0);position:relative}
+.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#0F5B3A}
+.ring b{position:relative;z-index:1;font-family:var(--cond);font-weight:800;font-style:italic;font-size:32px;color:#fff;font-variant-numeric:tabular-nums}
+.save-box .big{font-family:var(--display);font-size:28px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media (max-width:960px){.calc{grid-template-columns:1fr}}
+@media (max-width:520px){.fgrid{grid-template-columns:1fr}.mini-cards .tcard{font-size:90%}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+<div class="proto-bar">Protótipo acadêmico: Tupã Drive é um site fictício. Itens marcados como “exemplo” são ilustrativos.</div>
+<header class="site-header"><div class="container nav">
+<a class="brand" href="index.html" aria-label="Tupã Drive, página inicial"><img src="assets/logo-mark-96.png" alt="" width="40" height="40"><span class="wordmark"><span class="w1">TUPÃ</span> <span class="w2">DRIVE</span></span></a>
+<nav aria-label="Principal" style="display:contents"><ul class="nav-links"><li><a href="garagem.html">Garagem</a></li><li><a href="calculadora.html" aria-current="page">Tupã Calc</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="noticias.html">Notícias</a></li><li><a href="clube.html">Clube Tupã</a></li><li><a href="frota.html">Frotas</a></li><li class="m-only"><a href="planos.html">Planos</a></li></ul></nav>
+<a class="btn btn-primary btn-sm nav-cta" href="planos.html">Assinar Tupã+</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-label="Abrir menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+<main id="conteudo">
+<div class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Início</a><span>›</span><span>Tupã Calc</span></div>
+    <h1>Tupã Calc</h1>
+    <p class="lead">Escolha dois carros da garagem, coloque os preços que você paga na sua cidade e veja quanto cada um custa para rodar, em quanto tempo a diferença se paga e a Nota Tupã.</p>
+  </div>
+</div>
+<div class="container">
+  <div class="calc">
+    <form class="stack" id="form" aria-label="Dados da simulação">
+      <div class="panel">
+        <h2>Preços na sua cidade</h2>
+        <div class="fgrid">
+          <div class="field"><label for="pg">Gasolina (R$/l)</label><input class="input" id="pg" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="pd">Diesel (R$/l)</label><input class="input" id="pd" type="number" min="0" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="pk">Energia (R$/kWh)</label><input class="input" id="pk" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        </div>
+        <p class="note" style="margin-top:10px">Os valores iniciais são exemplos. O preço da energia está na sua conta de luz, com impostos. Os preços ficam salvos neste navegador e valem para o site todo. <button type="button" class="btn btn-sm btn-ghost" id="reset" style="min-height:30px;padding:2px 8px">Voltar aos exemplos</button></p>
+      </div>
+      <div class="panel">
+        <h2>Seu uso</h2>
+        <div class="fgrid-2">
+          <div class="field"><label for="km">Km rodados por mês</label><input class="input" id="km" type="number" min="0" step="50" value="1500"></div>
+          <div class="field"><label for="yrs">Comparar em</label><select class="input" id="yrs"><option value="3">3 anos</option><option value="5" selected>5 anos</option><option value="8">8 anos</option></select></div>
+        </div>
+        <input type="range" id="kmR" min="200" max="6000" step="100" value="1500" aria-label="Km por mês" style="margin-top:12px">
+        <div class="field" style="margin-top:14px"><label for="pc">Quanto você roda na cidade: <b id="pcV">60%</b> cidade, <b id="prV">40%</b> estrada</label><input type="range" id="pc" min="0" max="100" step="5" value="60"></div>
+      </div>
+      <div class="panel stack">
+        <div class="carpick">
+          <span class="lbl"><i style="background:#35577F"></i>Carro A (o que você tem ou compraria)</span>
+          <div class="field"><label for="ca">Modelo</label><select class="input" id="ca"></select></div>
+          <div class="fgrid">
+            <div class="field"><label for="ea"><span id="eaL">Cidade</span></label><input class="input" id="ea" type="number" min="0.1" step="0.1"></div>
+            <div class="field"><label for="ra"><span id="raL">Estrada</span></label><input class="input" id="ra" type="number" min="0.1" step="0.1"></div>
+            <div class="field"><label for="va">Preço (R$)</label><input class="input" id="va" type="number" min="0" step="1000"></div>
+          </div>
+        </div>
+        <div class="carpick">
+          <span class="lbl"><i style="background:#17914A"></i>Carro B (a alternativa)</span>
+          <div class="field"><label for="cb">Modelo</label><select class="input" id="cb"></select></div>
+          <div class="fgrid">
+            <div class="field"><label for="eb"><span id="ebL">Cidade</span></label><input class="input" id="eb" type="number" min="0.1" step="0.1"></div>
+            <div class="field"><label for="rb"><span id="rbL">Estrada</span></label><input class="input" id="rb" type="number" min="0.1" step="0.1"></div>
+            <div class="field"><label for="vb">Preço (R$)</label><input class="input" id="vb" type="number" min="0" step="1000"></div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="swap">Inverter A e B</button>
+      </div>
+    </form>
+
+    <div class="stack" aria-live="polite">
+      <div class="mini-cards" id="mini"></div>
+      <div class="kpis">
+        <div class="kpi"><span>Carro A por mês</span><b id="mA">–</b><span id="kA"></span></div>
+        <div class="kpi"><span>Carro B por mês</span><b id="mB">–</b><span id="kB"></span></div>
+      </div>
+      <div class="save-box">
+        <div class="ring" id="ring" style="--v:0"><b id="score">–</b></div>
+        <div><div style="font-size:14px;opacity:.85;font-weight:700">Nota Tupã do carro B</div><div class="big" id="save">–</div><div id="saveTxt" style="opacity:.92;font-size:15px;margin-top:4px">–</div></div>
+      </div>
+      <div class="panel chart-wrap">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <h2 style="font-size:18px;margin:0">Custo acumulado: compra + energia ou combustível</h2>
+          <div class="legend"><span><i style="background:#35577F"></i><span id="lgA">A</span></span><span><i style="background:#17914A"></i><span id="lgB">B</span></span></div>
+        </div>
+        <svg id="chart" viewBox="0 0 640 280" role="img" aria-label="Gráfico do custo acumulado dos dois carros"></svg>
+        <p class="note" id="chartNote" style="margin-top:8px"></p>
+      </div>
+      <p class="note">Consumo na cidade e na estrada estimado a partir do valor oficial; você pode trocar pelos números que conhece. A conta considera só preço de compra e gasto com energia ou combustível. Seguro, IPVA, revisões e revenda mudam o resultado. Híbridos plug-in calculados no modo híbrido, sem recarga na tomada.</p>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-footer"><div class="container">
+<div class="foot-grid">
+<div class="foot-brand"><a class="brand" href="index.html"><img src="assets/logo-mark-96.png" alt="" width="40" height="40"><span class="wordmark"><span class="w1">TUPÃ</span> <span class="w2">DRIVE</span></span></a>
+<p style="margin-top:12px;max-width:36ch">A energia do Norte para quem dirige elétrico. Nascido em Canaã dos Carajás e Parauapebas, no Pará.</p>
+<p style="margin-top:10px;font-size:13px;color:#9FB8AA">Tupã é o deus do trovão na tradição tupi-guarani.</p></div>
+<div><h4>Explorar</h4><ul><li><a href="garagem.html">Garagem Tupã</a></li><li><a href="noticias.html">Notícias e guias</a></li></ul></div>
+<div><h4>Ferramentas</h4><ul><li><a href="calculadora.html">Tupã Calc</a></li><li><a href="mapa.html">Mapa de recarga</a></li><li><a href="frota.html">Tupã Frota</a></li></ul></div>
+<div><h4>Assinatura</h4><ul><li><a href="clube.html">Clube Tupã</a></li><li><a href="planos.html">Planos</a></li></ul></div>
+</div>
+<div class="foot-bottom"><span>tupadrive.com.br · projeto acadêmico fictício de Thiago Emanuel Matias Góes Silva (IFPA)</span><span>Fichas e preços aproximados, de referência (2026). Fotos: Wikimedia Commons, com crédito na ficha de cada carro.</span></div>
+</div></footer>
+<script src="assets/carros.js"></script>
+<script src="assets/site.js"></script>
+
+<script>
+(function () {
+  var T = window.TUPA, C = T.carros, $ = function (id) { return document.getElementById(id); };
+  var pr = T.getPrecos();
+  $("pg").value = pr.gasolina.toFixed(2); $("pd").value = pr.diesel.toFixed(2); $("pk").value = pr.kwh.toFixed(2);
+
+  ["ca", "cb"].forEach(function (id) {
+    var sel = $(id);
+    Object.keys(T.tipos).forEach(function (t) {
+      var g = document.createElement("optgroup"); g.label = T.tipos[t].lb;
+      C.filter(function (c) { return c.t === t; }).forEach(function (c) { var o = document.createElement("option"); o.value = c.id; o.textContent = c.nome + " " + c.v + " · " + T.precoCurto(c.p); g.appendChild(o); });
+      sel.appendChild(g);
+    });
+  });
+  var hand = T.store.get("tupa.calc", null); T.store.set("tupa.calc", null);
+  var A = T.byId("chevrolet-onix"), B = T.byId("byd-dolphin-mini");
+  if (hand && T.byId(hand.b)) { B = T.byId(hand.b); if (B.t !== "eletrico") { A = B; B = T.byId("byd-dolphin-mini"); } }
+  function load(side, c) {
+    $("c" + side).value = c.id; $("e" + side).value = c.efC; $("r" + side).value = c.efR; $("v" + side).value = c.p;
+    $("e" + side + "L").textContent = "Cidade (" + c.u + ")"; $("r" + side + "L").textContent = "Estrada (" + c.u + ")";
+  }
+  load("a", A); load("b", B);
+
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; }
+  function costKm(car, efc, efr, p, pc) { var price = T.precoComb(car, p); return (efc > 0 ? price / efc : 0) * pc + (efr > 0 ? price / efr : 0) * (1 - pc); }
+
+  function calc() {
+    var p = { gasolina: num("pg"), diesel: num("pd"), kwh: num("pk") };
+    if (p.gasolina && p.diesel && p.kwh) T.setPrecos(p);
+    var ca = T.byId($("ca").value), cb = T.byId($("cb").value), km = num("km"), yrs = +$("yrs").value;
+    var pc = num("pc") / 100, pa = num("va"), pb = num("vb");
+    $("pcV").textContent = Math.round(pc * 100) + "%"; $("prV").textContent = Math.round((1 - pc) * 100) + "%";
+    var kA = costKm(ca, num("ea"), num("ra"), p, pc), kB = costKm(cb, num("eb"), num("rb"), p, pc), mA = kA * km, mB = kB * km, s = mA - mB;
+    $("mini").innerHTML = T.cardHTML(ca) + T.cardHTML(cb); T.applyFotos($("mini"));
+    $("mA").textContent = T.brl(mA); $("mB").textContent = T.brl(mB);
+    $("kA").textContent = T.brl(kA, 2) + " por km, na média"; $("kB").textContent = T.brl(kB, 2) + " por km, na média";
+    $("lgA").textContent = "A: " + ca.nome; $("lgB").textContent = "B: " + cb.nome;
+    var score = 0, txt, diff = pb - pa, months = null;
+    if (s <= 0) {
+      $("save").textContent = s === 0 ? "Mesmo gasto" : T.brl(-s) + " a mais por mês";
+      txt = "Com esses preços, o carro B gasta mais para rodar que o carro A."; score = diff < 0 ? 3 : 0;
+    } else {
+      $("save").textContent = T.brl(s) + " a menos por mês";
+      if (diff <= 0) { score = 10; txt = "O carro B é mais barato para comprar e para rodar: economia de " + T.brl(s * 12) + " por ano."; }
+      else {
+        months = diff / s; var y = months / 12;
+        score = Math.max(0, Math.min(10, 10 - (y - 1) * 1.25));
+        txt = "A diferença de " + T.brl(diff) + " se paga em " + (months < 24 ? Math.ceil(months) + " meses" : T.n(y, 1) + " anos") + ". Economia de " + T.brl(s * 12) + " por ano.";
+      }
+    }
+    var sc = Math.round(score * 10) / 10;
+    $("score").textContent = T.n(sc, 1); $("ring").style.setProperty("--v", sc * 10); $("saveTxt").textContent = txt;
+    chart(pa, mA, pb, mB, yrs, months);
+  }
+
+  function chart(pa, mA, pb, mB, yrs, cross) {
+    var W = 640, H = 280, L = 62, R = 16, Tp = 14, B = 36, N = yrs * 12;
+    var maxV = Math.max(pa + mA * N, pb + mB * N, 1), minV = Math.min(pa, pb, 0);
+    var step = Math.pow(10, Math.floor(Math.log10(maxV / 4))), nice = [1, 2, 2.5, 5, 10].map(function (k) { return k * step; }).filter(function (v) { return maxV / v <= 6; })[0] || step * 10;
+    var top = Math.ceil(maxV / nice) * nice;
+    var x = function (m) { return L + (m / N) * (W - L - R); }, y = function (v) { return Tp + (1 - v / top) * (H - Tp - B); };
+    var g = "";
+    for (var v = 0; v <= top + 1; v += nice) {
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--line)" stroke-width="1"/>' +
+        '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" style="fill:var(--muted)" font-family="Figtree,sans-serif">' + (v >= 1e6 ? T.n(v / 1e6, 1) + " mi" : T.n(v / 1000) + " mil") + "</text>";
+    }
+    for (var yr = 0; yr <= yrs; yr++) g += '<text x="' + x(yr * 12) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" style="fill:var(--muted)" font-family="Figtree,sans-serif">' + (yr === 0 ? "hoje" : yr + (yr === 1 ? " ano" : " anos")) + "</text>";
+    function line(p0, m, col) {
+      var pts = "M" + x(0) + " " + y(p0) + " L" + x(N) + " " + y(p0 + m * N);
+      return '<path d="' + pts + " L" + x(N) + " " + y(0) + " L" + x(0) + " " + y(0) + ' Z" fill="' + col + '" fill-opacity=".07"/><path d="' + pts + '" stroke="' + col + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="' + x(N) + '" cy="' + y(p0 + m * N) + '" r="5" fill="' + col + '"/>';
+    }
+    g += line(pa, mA, "#35577F") + line(pb, mB, "#17914A");
+    var note = "Em " + yrs + " anos: carro A " + T.brl(pa + mA * N) + ", carro B " + T.brl(pb + mB * N) + ".";
+    if (cross && cross <= N) {
+      var cx = x(cross), cy = y(pa + mA * cross);
+      g += '<line x1="' + cx + '" x2="' + cx + '" y1="' + Tp + '" y2="' + (H - B) + '" style="stroke:var(--orange)" stroke-dasharray="4 4" stroke-width="1.5"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="7" style="fill:var(--surface);stroke:var(--orange)" stroke-width="3"/>' +
+        '<text x="' + Math.min(cx + 10, W - 120) + '" y="' + (Tp + 14) + '" font-size="13" font-weight="700" style="fill:var(--orange-ink)" font-family="Figtree,sans-serif">empata no mês ' + Math.ceil(cross) + "</text>";
+      note += " O carro B passa a valer mais a pena a partir do mês " + Math.ceil(cross) + ".";
+    } else if (cross) note += " Nesse período, a diferença de preço ainda não se pagou.";
+    $("chart").innerHTML = g; $("chartNote").textContent = note;
+  }
+
+  $("ca").addEventListener("change", function () { load("a", T.byId(this.value)); calc(); });
+  $("cb").addEventListener("change", function () { load("b", T.byId(this.value)); calc(); });
+  $("swap").addEventListener("click", function () {
+    var a = T.byId($("ca").value), b = T.byId($("cb").value), keep = ["e", "r", "v"].map(function (k) { return [$(k + "a").value, $(k + "b").value]; });
+    load("a", b); load("b", a);
+    ["e", "r", "v"].forEach(function (k, i) { $(k + "a").value = keep[i][1]; $(k + "b").value = keep[i][0]; }); calc();
+  });
+  $("km").addEventListener("input", function () { $("kmR").value = this.value; calc(); });
+  $("kmR").addEventListener("input", function () { $("km").value = this.value; calc(); });
+  $("reset").addEventListener("click", function () { var d = T.precosPadrao; $("pg").value = d.gasolina.toFixed(2); $("pd").value = d.diesel.toFixed(2); $("pk").value = d.kwh.toFixed(2); calc(); T.toast("Preços de exemplo restaurados."); });
+  ["pg", "pd", "pk", "ea", "eb", "ra", "rb", "va", "vb", "yrs", "pc"].forEach(function (id) { $(id).addEventListener("input", calc); $(id).addEventListener("change", calc); });
+  $("form").addEventListener("submit", function (e) { e.preventDefault(); });
+  calc();
+})();
+</script>
+</body>
+</html>

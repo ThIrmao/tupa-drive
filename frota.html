@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tupã Frota</title>
+<meta name="claude:search" content="Página para empresas e prestadoras de serviço calcularem quanto economizariam trocando veículos a combustão da frota por elétricos: gasto anual, economia, litros de combustível evitados e tempo de retorno, mais as etapas do serviço e o preço por veículo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Figtree:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+
+<style>
+.f-calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:28px}
+.f-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-form .full{grid-column:1/-1}
+.f-res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f-res .kpi{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface)}
+.f-res .kpi span{font-size:13px;font-weight:700;color:var(--muted)}
+.f-res .kpi b{display:block;font-family:var(--display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.f-res .hero-kpi{grid-column:1/-1;background:linear-gradient(120deg,#0C4E33,#14703F);border:0;color:#EAF5EE}
+.f-res .hero-kpi span{color:#CFE6D8}.f-res .hero-kpi b{color:#fff;font-size:40px}
+.bars{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.bars .r{display:grid;grid-template-columns:110px 1fr 120px;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.bars .t{height:16px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:6px}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+.flow div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;counter-increment:s;position:relative}
+.flow div::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--orange);color:#fff;font-weight:800;margin-bottom:10px}
+.flow h3{font-size:17px}.flow p{color:var(--muted);font-size:14.5px;margin-top:4px}
+@media (max-width:960px){.f-calc{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.f-form,.f-res,.flow{grid-template-columns:1fr}.bars .r{grid-template-columns:80px 1fr 96px}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+<div class="proto-bar">Protótipo acadêmico: Tupã Drive é um site fictício. Itens marcados como “exemplo” são ilustrativos.</div>
+<header class="site-header"><div class="container nav">
+<a class="brand" href="index.html" aria-label="Tupã Drive, página inicial"><img src="assets/logo-mark-96.png" alt="" width="40" height="40"><span class="wordmark"><span class="w1">TUPÃ</span> <span class="w2">DRIVE</span></span></a>
+<nav aria-label="Principal" style="display:contents"><ul class="nav-links"><li><a href="garagem.html">Garagem</a></li><li><a href="calculadora.html">Tupã Calc</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="noticias.html">Notícias</a></li><li><a href="clube.html">Clube Tupã</a></li><li><a href="frota.html" aria-current="page">Frotas</a></li><li class="m-only"><a href="planos.html">Planos</a></li></ul></nav>
+<a class="btn btn-primary btn-sm nav-cta" href="planos.html">Assinar Tupã+</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-label="Abrir menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+<main id="conteudo">
+<div class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Início</a><span>›</span><span>Tupã Frota</span></div>
+    <h1>Tupã Frota: eletrifique sua frota com números na mão</h1>
+    <p class="lead">Para empresas e prestadoras de serviço da região. Mostramos quais veículos trocar primeiro, quanto a frota economiza e onde instalar carregadores.</p>
+  </div>
+</div>
+<div class="container">
+  <div class="f-calc">
+    <form class="panel f-form" id="ff" aria-label="Dados da frota">
+      <h2 class="full" style="font-size:19px">Simule sua frota</h2>
+      <div class="field full"><label for="fa">Veículo atual</label><select class="input" id="fa"></select></div>
+      <div class="field full"><label for="fe">Trocar por (elétrico)</label><select class="input" id="fe"></select></div>
+      <div class="field"><label for="fq">Quantidade de veículos</label><input class="input" id="fq" type="number" min="1" step="1" value="10"></div>
+      <div class="field"><label for="fk">Km por veículo/mês</label><input class="input" id="fk" type="number" min="0" step="100" value="3000"></div>
+      <p class="note full">Conta com 60% dos km na cidade e 40% na estrada. Usa os preços de combustível e energia salvos na <a href="calculadora.html">Tupã Calc</a>: <span id="fPr"></span></p>
+    </form>
+    <div class="f-res" aria-live="polite">
+      <div class="kpi hero-kpi"><span>Economia por ano com energia</span><b id="rSave">–</b><span id="rSaveM"></span></div>
+      <div class="kpi"><span>Combustível evitado por ano</span><b id="rL">–</b></div>
+      <div class="kpi"><span>Investimento extra na troca</span><b id="rInv">–</b></div>
+      <div class="kpi"><span>Retorno do investimento</span><b id="rPay">–</b></div>
+      <div class="kpi"><span>Tupã Frota (R$ 15/veículo/mês)</span><b id="rFee">–</b></div>
+      <div class="panel" style="grid-column:1/-1;box-shadow:none">
+        <h3 style="font-size:16px">Gasto anual da frota com energia ou combustível</h3>
+        <div class="bars" id="bars"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Como funciona</span><h2>Do diagnóstico à frota rodando</h2></div></div>
+    <div class="flow">
+      <div><h3>Diagnóstico</h3><p>Levantamos rotas, km por veículo e gasto atual com combustível.</p></div>
+      <div><h3>Piloto</h3><p>Testamos 1 ou 2 veículos elétricos nas rotas reais da empresa.</p></div>
+      <div><h3>Relatório</h3><p>Mostramos a economia medida, quais veículos trocar e em que ordem.</p></div>
+      <div><h3>Recarga</h3><p>Indicamos onde instalar carregadores e quantos são necessários.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="panel grid-2" style="align-items:center">
+      <div><span class="eyebrow">Fale com a gente</span><h2 style="font-size:26px;margin-top:6px">Peça um diagnóstico da sua frota</h2><p style="color:var(--muted);margin-top:8px">R$ 15 por veículo analisado, por mês. Atendemos empresas de Canaã dos Carajás, Parauapebas e região.</p></div>
+      <form id="cf" class="field" style="gap:10px">
+        <div class="field"><label for="cfE">Empresa</label><input class="input" id="cfE" required></div>
+        <div class="field"><label for="cfQ">Tamanho da frota</label><select class="input" id="cfQ"><option>Até 10 veículos</option><option>11 a 50 veículos</option><option>Mais de 50 veículos</option></select></div>
+        <button class="btn btn-primary" type="submit">Solicitar diagnóstico</button>
+        <p class="note" id="cfMsg" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><div class="container">
+<div class="foot-grid">
+<div class="foot-brand"><a class="brand" href="index.html"><img src="assets/logo-mark-96.png" alt="" width="40" height="40"><span class="wordmark"><span class="w1">TUPÃ</span> <span class="w2">DRIVE</span></span></a>
+<p style="margin-top:12px;max-width:36ch">A energia do Norte para quem dirige elétrico. Nascido em Canaã dos Carajás e Parauapebas, no Pará.</p>
+<p style="margin-top:10px;font-size:13px;color:#9FB8AA">Tupã é o deus do trovão na tradição tupi-guarani.</p></div>
+<div><h4>Explorar</h4><ul><li><a href="garagem.html">Garagem Tupã</a></li><li><a href="noticias.html">Notícias e guias</a></li></ul></div>
+<div><h4>Ferramentas</h4><ul><li><a href="calculadora.html">Tupã Calc</a></li><li><a href="mapa.html">Mapa de recarga</a></li><li><a href="frota.html">Tupã Frota</a></li></ul></div>
+<div><h4>Assinatura</h4><ul><li><a href="clube.html">Clube Tupã</a></li><li><a href="planos.html">Planos</a></li></ul></div>
+</div>
+<div class="foot-bottom"><span>tupadrive.com.br · projeto acadêmico fictício de Thiago Emanuel Matias Góes Silva (IFPA)</span><span>Fichas e preços aproximados, de referência (2026). Fotos: Wikimedia Commons, com crédito na ficha de cada carro.</span></div>
+</div></footer>
+<script src="assets/carros.js"></script>
+<script src="assets/site.js"></script>
+
+<script>
+(function () {
+  var T = window.TUPA, $ = function (id) { return document.getElementById(id); }, pr = T.getPrecos();
+  $("fPr").textContent = "gasolina " + T.brl(pr.gasolina, 2) + ", diesel " + T.brl(pr.diesel, 2) + ", energia " + T.brl(pr.kwh, 2) + "/kWh.";
+  function fill(sel, list, def) { list.forEach(function (c) { var o = document.createElement("option"); o.value = c.id; o.textContent = c.nome + " " + c.v + " · " + T.precoCurto(c.p); sel.appendChild(o); }); sel.value = def; }
+  fill($("fa"), T.carros.filter(function (c) { return c.t === "combustao" && c.c !== "Esportivo"; }), "fiat-fiorino");
+  fill($("fe"), T.carros.filter(function (c) { return c.t === "eletrico" && c.c !== "Sedã" && c.p < 500000; }), "renault-kangoo-e-tech");
+  function calc() {
+    var a = T.byId($("fa").value), e = T.byId($("fe").value), q = Math.max(1, +$("fq").value || 1), km = Math.max(0, +$("fk").value || 0);
+    var kmAno = km * 12 * q, gA = T.custoKm(a, pr) * kmAno, gE = T.custoKm(e, pr) * kmAno, s = gA - gE;
+    var litros = kmAno * (0.6 / a.efC + 0.4 / a.efR), inv = Math.max(0, (e.p - a.p) * q), fee = q * 15 * 12;
+    $("rSave").textContent = T.brl(Math.max(s, 0));
+    $("rSaveM").textContent = s > 0 ? T.brl(s / 12) + " por mês para " + q + (q > 1 ? " veículos" : " veículo") : "Com esses preços, a troca não reduz o gasto.";
+    $("rL").textContent = T.n(Math.round(litros)) + " litros";
+    $("rInv").textContent = inv > 0 ? T.brl(inv) : "Nenhum";
+    var net = s - fee;
+    $("rPay").textContent = inv <= 0 ? "Imediato" : net > 0 ? (inv / net < 1 ? Math.ceil(inv / net * 12) + " meses" : T.n(inv / net, 1) + " anos") : "Não se paga";
+    $("rFee").textContent = T.brl(fee) + "/ano";
+    var max = Math.max(gA, gE, 1);
+    $("bars").innerHTML = [[a, gA, "#35577F"], [e, gE, "#17914A"]].map(function (r) {
+      return '<div class="r"><span>' + T.esc(r[0].mod) + '</span><span class="t"><i style="width:' + (r[1] / max * 100).toFixed(1) + "%;background:" + r[2] + '"></i></span><span class="v">' + T.brl(r[1]) + "</span></div>";
+    }).join("");
+  }
+  ["fa", "fe", "fq", "fk"].forEach(function (id) { $(id).addEventListener("input", calc); $(id).addEventListener("change", calc); });
+  $("ff").addEventListener("submit", function (e) { e.preventDefault(); });
+  $("cf").addEventListener("submit", function (e) { e.preventDefault(); $("cfMsg").textContent = "Recebido! Este é um protótipo: nenhum dado foi enviado ou guardado."; });
+  calc();
+})();
+</script>
+</body>
+</html>

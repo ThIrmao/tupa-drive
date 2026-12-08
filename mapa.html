@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de recarga</title>
+<meta name="claude:search" content="Mapa interativo do sudeste do Pará com os limites oficiais dos municípios, a rota Canaã dos Carajás, Parauapebas, Curionópolis, Eldorado dos Carajás e Marabá, pontos de recarga de exemplo e um planejador de viagem que calcula paradas para recarregar conforme a autonomia do carro.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Figtree:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+.map-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;margin-top:26px}
+.map-box{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:var(--surface-2)}
+#map{height:620px;width:100%;background:var(--surface-2)}
+.leaflet-container{font-family:var(--body);background:var(--surface-2)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--surface);color:var(--ink)}
+.leaflet-popup-content{margin:12px 14px;font-size:14px;line-height:1.45}
+.leaflet-bar a{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 85%,transparent)!important;color:var(--muted)!important}
+.leaflet-control-attribution a{color:var(--deep)!important}
+.city-lbl span{display:inline-block;transform:translate(-50%,40%);white-space:nowrap;font-weight:800;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--surface) 88%,transparent);padding:2px 8px;border-radius:99px;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.city-lbl.l span{transform:translate(calc(-100% - 14px),-50%)}
+.city-lbl.r span{transform:translate(16px,-50%)}
+.pin{display:grid;place-items:center;width:32px;height:32px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.pin svg{transform:rotate(45deg)}
+.pin.rapido{background:#E46E16}.pin.lento{background:#17914A}.pin.manutencao{background:#7A8791}.pin.sugerido{background:#F5A623}
+.legend-box{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600}
+.legend-box span{display:flex;align-items:center;gap:8px}
+.legend-box i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.legend-box .ln{width:22px;height:4px;border-radius:2px;background:#E46E16}
+.map-fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+.side-stack{display:flex;flex-direction:column;gap:16px}
+.plan-out{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:14.5px}
+.step .b{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.step.go .b{background:var(--deep)}.step.charge .b{background:#E46E16}.step.end .b{background:#17914A}.step.warn .b{background:var(--danger)}
+.pts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:330px;overflow:auto}
+.pts button{width:100%;text-align:left;display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.pts button:hover{border-color:var(--orange)}
+.pts i{width:12px;height:12px;border-radius:50%}
+.pts small{color:var(--muted);display:block;font-size:12.5px}
+.credits{display:flex;align-items:center;justify-content:space-between;gap:10px;background:color-mix(in srgb,var(--amber) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--amber) 50%,var(--line));border-radius:14px;padding:12px 14px}
+.credits b{font-family:var(--cond);font-weight:800;font-style:italic;font-size:30px;font-variant-numeric:tabular-nums}
+@media (max-width:980px){.map-layout{grid-template-columns:1fr}#map{height:480px}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+<div class="proto-bar">Protótipo acadêmico: Tupã Drive é um site fictício. Itens marcados como “exemplo” são ilustrativos.</div>
+<header class="site-header"><div class="container nav">
+<a class="brand" href="index.html" aria-label="Tupã Drive, página inicial"><img src="assets/logo-mark-96.png" alt="" width="40" height="40"><span class="wordmark"><span class="w1">TUPÃ</span> <span class="w2">DRIVE</span></span></a>
+<nav aria-label="Principal" style="display:contents"><ul class="nav-links"><li><a href="garagem.html">Garagem</a></li><li><a href="calculadora.html">Tupã Calc</a></li><li><a href="mapa.html" aria-current="page">Mapa</a></li><li><a href="noticias.html">Notícias</a></li><li><a href="clube.html">Clube Tupã</a></li><li><a href="frota.html">Frotas</a></li><li class="m-only"><a href="planos.html">Planos</a></li></ul></nav>
+<a class="btn btn-primary btn-sm nav-cta" href="planos.html">Assinar Tupã+</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-label="Abrir menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+<main id="conteudo">
+<div class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Início</a><span>›</span><span>Mapa de recarga</span></div>
+    <h1>Mapa de recarga</h1>
+    <p class="lead">O sudeste do Pará com os limites oficiais dos municípios. Veja os Pontos Tupã entre Canaã dos Carajás, Parauapebas e Marabá e planeje sua viagem de elétrico.</p>
+  </div>
+</div>
+<div class="container">
+  <div class="map-layout">
+    <div>
+      <div class="map-box">
+        <div id="map" role="region" aria-label="Mapa do sudeste do Pará com pontos de recarga"></div>
+        <div class="legend-box" aria-hidden="true">
+          <span><i style="background:#E46E16"></i>Recarga rápida</span><span><i style="background:#17914A"></i>Recarga lenta</span><span><i style="background:#7A8791"></i>Em manutenção</span><span><i style="background:#F5A623"></i>Sugerido por você</span><span><span class="ln"></span>Rota (traçado aproximado)</span>
+        </div>
+        <div class="map-fallback" id="mapFallback"><p>Não foi possível carregar o mapa agora. Recarregue a página para tentar de novo.</p></div>
+      </div>
+      <p class="note" style="margin-top:10px">Limites dos municípios: malha do IBGE. Pontos Tupã e status são <b>exemplos</b> do protótipo. Distâncias de estrada aproximadas. Clique em qualquer lugar do mapa para sugerir um novo ponto.</p>
+    </div>
+    <aside class="side-stack">
+      <div class="panel">
+        <h2 style="font-size:19px;margin-bottom:12px">Planejar viagem</h2>
+        <form id="plan" class="side-stack" style="gap:12px">
+          <div class="grid-2" style="gap:10px">
+            <div class="field"><label for="po">Saindo de</label><select class="input" id="po"></select></div>
+            <div class="field"><label for="pd">Indo para</label><select class="input" id="pd"></select></div>
+          </div>
+          <div class="field"><label for="pc">Carro elétrico</label><select class="input" id="pc"></select></div>
+          <div class="field"><label for="pb">Bateria na saída: <b id="pbV">90%</b></label><input type="range" id="pb" min="20" max="100" step="5" value="90"></div>
+          <button class="btn btn-primary" type="submit">Planejar rota</button>
+        </form>
+        <div class="plan-out" id="planOut" aria-live="polite"></div>
+      </div>
+      <div class="credits"><div><div style="font-weight:800">Créditos Tupã</div><div class="note">Ganhe 50 por ponto sugerido (demonstração)</div></div><b id="cred">0</b></div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <h2 style="font-size:19px">Pontos Tupã <span class="tag tag-ex">exemplo</span></h2>
+          <div class="chips" role="group" aria-label="Filtrar pontos" id="ptF"><button type="button" class="chip" aria-pressed="true" data-v="">Todos</button><button type="button" class="chip" aria-pressed="false" data-v="rapido">Rápidos</button></div>
+        </div>
+        <ul class="pts" id="pts"></ul>
+      </div>
+    </aside>
+  </div>
+</div>
+</main>
+<footer class="site-footer"><div class="container">
+<div class="foot-grid">
+<div class="foot-brand"><a class="brand" href="index.html"><img src="assets/logo-mark-96.png" alt="" width="40" height="40"><span class="wordmark"><span class="w1">TUPÃ</span> <span class="w2">DRIVE</span></span></a>
+<p style="margin-top:12px;max-width:36ch">A energia do Norte para quem dirige elétrico. Nascido em Canaã dos Carajás e Parauapebas, no Pará.</p>
+<p style="margin-top:10px;font-size:13px;color:#9FB8AA">Tupã é o deus do trovão na tradição tupi-guarani.</p></div>
+<div><h4>Explorar</h4><ul><li><a href="garagem.html">Garagem Tupã</a></li><li><a href="noticias.html">Notícias e guias</a></li></ul></div>
+<div><h4>Ferramentas</h4><ul><li><a href="calculadora.html">Tupã Calc</a></li><li><a href="mapa.html">Mapa de recarga</a></li><li><a href="frota.html">Tupã Frota</a></li></ul></div>
+<div><h4>Assinatura</h4><ul><li><a href="clube.html">Clube Tupã</a></li><li><a href="planos.html">Planos</a></li></ul></div>
+</div>
+<div class="foot-bottom"><span>tupadrive.com.br · projeto acadêmico fictício de Thiago Emanuel Matias Góes Silva (IFPA)</span><span>Fichas e preços aproximados, de referência (2026). Fotos: Wikimedia Commons, com crédito na ficha de cada carro.</span></div>
+</div></footer>
+<script src="assets/carros.js"></script>
+<script src="assets/site.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><script src="assets/carajas.js"></script>
+<script>
+(function () {
+  var T = window.TUPA, $ = function (id) { return document.getElementById(id); };
+  var CID = [
+    { n: "Canaã dos Carajás", ll: [-6.4966, -49.8776], pos: "r" }, { n: "Parauapebas", ll: [-6.0678, -49.9037], pos: "l" },
+    { n: "Curionópolis", ll: [-6.0996, -49.6067], pos: "b" }, { n: "Eldorado dos Carajás", ll: [-6.1039, -49.3553], pos: "r" }, { n: "Marabá", ll: [-5.3686, -49.1179], pos: "r" }
+  ];
+  var LEG = [70, 35, 30, 100]; // km de estrada entre cidades vizinhas (aproximado)
+  var PTS = [
+    { n: "Ponto Tupã Centro", city: 0, ll: [-6.4985, -49.8770], tipo: "rapido", kw: 60, st: "livre" },
+    { n: "Ponto Tupã Rodoviária", city: 0, ll: [-6.4925, -49.8720], tipo: "lento", kw: 22, st: "livre" },
+    { n: "Ponto Tupã Cidade Nova", city: 1, ll: [-6.0745, -49.8880], tipo: "rapido", kw: 120, st: "ocupado" },
+    { n: "Ponto Tupã Centro", city: 1, ll: [-6.0660, -49.9050], tipo: "lento", kw: 22, st: "livre" },
+    { n: "Ponto Tupã Praça", city: 2, ll: [-6.0990, -49.6060], tipo: "lento", kw: 11, st: "livre" },
+    { n: "Ponto Tupã Posto da Rodovia", city: 3, ll: [-6.1030, -49.3560], tipo: "rapido", kw: 60, st: "livre" },
+    { n: "Ponto Tupã Nova Marabá", city: 4, ll: [-5.3560, -49.0870], tipo: "rapido", kw: 120, st: "livre" },
+    { n: "Ponto Tupã Marabá Pioneira", city: 4, ll: [-5.3530, -49.1250], tipo: "lento", kw: 22, st: "manutencao" }
+  ];
+  var ST = { livre: "Disponível", ocupado: "Em uso agora", manutencao: "Em manutenção" };
+  var BOLT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
+  var css = getComputedStyle(document.documentElement), cv = function (n) { return css.getPropertyValue(n).trim(); };
+
+  // Selects do planejador
+  CID.forEach(function (c, i) { [$("po"), $("pd")].forEach(function (s) { var o = document.createElement("option"); o.value = i; o.textContent = c.n; s.appendChild(o); }); });
+  $("pd").value = "4";
+  T.carros.filter(function (c) { return c.t === "eletrico" && c.c !== "Utilitário"; }).sort(function (a, b) { return a.aut - b.aut; }).forEach(function (c) {
+    var o = document.createElement("option"); o.value = c.id; o.textContent = c.nome + " (" + T.n(c.aut) + " km)"; $("pc").appendChild(o);
+  });
+  $("pc").value = "byd-dolphin-mini";
+  $("pb").addEventListener("input", function () { $("pbV").textContent = this.value + "%"; });
+
+  var cred = T.store.get("tupa.creditos", 0), credMem = cred;
+  $("cred").textContent = T.n(cred);
+
+  var map, routeLine, hiLine, markers = [];
+  function pinIcon(cls) { return L.divIcon({ className: "", html: '<span class="pin ' + cls + '">' + BOLT + "</span>", iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -30] }); }
+  function popupHTML(p) { return "<b>" + T.esc(p.n) + "</b><br>" + CID[p.city].n + "<br>" + (p.tipo === "rapido" ? "Recarga rápida" : "Recarga lenta") + " · " + p.kw + " kW<br><span style=\"color:var(--muted)\">" + ST[p.st] + " · exemplo</span>"; }
+
+  if (!window.L) { $("mapFallback").style.display = "grid"; }
+  else {
+    map = L.map("map", { zoomControl: true, attributionControl: true, minZoom: 6, maxZoom: 15 }).setView([-5.95, -49.55], 8);
+    map.attributionControl.setPrefix(false);
+    map.attributionControl.addAttribution("Malha municipal: IBGE");
+    // Ruas do OpenStreetMap aparecem quando o site está hospedado; aqui o mapa usa só a malha vetorial
+    var tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, opacity: .9 });
+    var tileOk = false;
+    tiles.on("tileload", function () { if (!tileOk) { tileOk = true; map.attributionControl.addAttribution("© OpenStreetMap"); } });
+    tiles.addTo(map);
+
+    Promise.resolve(window.CARAJAS_GEO).then(function (geo) { if (!geo) throw new Error("malha");
+      var hi = { "Canaã dos Carajás": 1, "Parauapebas": 1, "Marabá": 1 };
+      L.geoJSON(geo, {
+        style: function (f) {
+          if (f.properties.n === "__estado") return { color: cv("--muted"), weight: 2, dashArray: "6 6", fill: false };
+          return { color: cv("--line") || "#ccc", weight: 1.2, fillColor: hi[f.properties.n] ? "#17914A" : cv("--surface"), fillOpacity: hi[f.properties.n] ? 0.22 : 0.75 };
+        },
+        onEachFeature: function (f, layer) {
+          if (f.properties.n !== "__estado") layer.bindTooltip(f.properties.n, { sticky: true, direction: "top" });
+        }
+      }).addTo(map).bringToBack();
+      drawRoute();
+    }).catch(function () { drawRoute(); });
+
+    function drawRoute() {
+      var lls = CID.map(function (c) { return c.ll; });
+      L.polyline(lls, { color: "#fff", weight: 9, opacity: .9 }).addTo(map);
+      routeLine = L.polyline(lls, { color: "#E46E16", weight: 4, dashArray: "8 8" }).addTo(map);
+      CID.forEach(function (c) { L.marker(c.ll, { icon: L.divIcon({ className: "city-lbl " + c.pos, html: "<span>" + c.n + "</span>", iconSize: [0, 0] }), interactive: false, keyboard: false }).addTo(map); });
+      PTS.forEach(function (p, i) {
+        var m = L.marker(p.ll, { icon: pinIcon(p.st === "manutencao" ? "manutencao" : p.tipo), title: p.n + ", " + CID[p.city].n }).addTo(map).bindPopup(popupHTML(p));
+        markers[i] = m;
+      });
+    }
+
+    map.on("click", function (e) {
+      var div = document.createElement("div");
+      div.innerHTML = '<b>Sugerir um ponto aqui?</b><br><span style="color:var(--muted)">' + e.latlng.lat.toFixed(4) + ", " + e.latlng.lng.toFixed(4) + '</span><br><button class="btn btn-sm btn-primary" type="button" style="margin-top:8px">Sugerir ponto (+50)</button>';
+      var pop = L.popup().setLatLng(e.latlng).setContent(div).openOn(map);
+      div.querySelector("button").addEventListener("click", function () {
+        map.closePopup(pop);
+        L.marker(e.latlng, { icon: pinIcon("sugerido"), title: "Ponto sugerido por você" }).addTo(map).bindPopup("<b>Ponto sugerido por você</b><br>Aguardando confirmação da comunidade.").openPopup();
+        credMem += 50; T.store.set("tupa.creditos", credMem); $("cred").textContent = T.n(credMem);
+        T.toast("Obrigado! Você ganhou 50 Créditos Tupã (demonstração).");
+      });
+    });
+  }
+
+  // Lista de pontos
+  var flt = "";
+  function list() {
+    $("pts").innerHTML = PTS.map(function (p, i) {
+      if (flt && p.tipo !== flt) return "";
+      var col = p.st === "manutencao" ? "#7A8791" : p.tipo === "rapido" ? "#E46E16" : "#17914A";
+      return '<li><button type="button" data-i="' + i + '"><i style="background:' + col + '"></i><span><b>' + T.esc(p.n) + "</b><small>" + CID[p.city].n + " · " + p.kw + " kW</small></span><small>" + ST[p.st] + "</small></button></li>";
+    }).join("");
+  }
+  list();
+  $("pts").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-i]"); if (!b || !map) return;
+    var p = PTS[+b.dataset.i]; map.flyTo(p.ll, 14, { duration: .8 }); setTimeout(function () { markers[+b.dataset.i] && markers[+b.dataset.i].openPopup(); }, 850);
+    document.getElementById("map").scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+  $("ptF").addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return; flt = b.dataset.v;
+    $("ptF").querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); list();
+  });
+
+  // Planejador
+  function bestCharger(city) {
+    var ok = PTS.filter(function (p) { return p.city === city && p.st !== "manutencao"; }).sort(function (a, b) { return b.kw - a.kw; });
+    return ok[0] || null;
+  }
+  function plan() {
+    var o = +$("po").value, d = +$("pd").value, car = T.byId($("pc").value), out = $("planOut");
+    if (o === d) { out.innerHTML = '<div class="step warn"><span class="b">!</span><span>Escolha cidades diferentes.</span></div>'; return; }
+    var range = car.aut * 0.85, reserve = range * 0.15, chg = range * (+$("pb").value / 100), dir = d > o ? 1 : -1, total = 0, steps = [], fail = false, stops = 0;
+    for (var i = o; i !== d; i += dir) {
+      var leg = LEG[Math.min(i, i + dir)], next = i + dir;
+      if (chg - leg < reserve) {
+        var ch = bestCharger(i);
+        if (ch) {
+          var target = ch.tipo === "rapido" ? 0.8 : 1, pctNow = chg / range, kwh = Math.max(0, (target - pctNow)) * car.bat, mins = Math.round(kwh / Math.min(ch.kw, 50) * 60 / 5) * 5;
+          if (target * range > chg) { chg = target * range; stops++; steps.push('<div class="step charge"><span class="b">⚡</span><span>Recarregue em <b>' + CID[i].n + "</b>, no " + T.esc(ch.n) + " (" + ch.kw + " kW), até " + Math.round(target * 100) + "%: cerca de " + (mins >= 60 ? T.n(mins / 60, 1) + " h" : Math.max(mins, 10) + " min") + ".</span></div>"); }
+        } else steps.push('<div class="step warn"><span class="b">!</span><span>Sem ponto disponível em ' + CID[i].n + ". Siga com atenção à bateria.</span></div>");
+      }
+      chg -= leg; total += leg;
+      if (chg < 0) { fail = true; steps.push('<div class="step warn"><span class="b">!</span><span>A autonomia não é suficiente para chegar a ' + CID[next].n + " com segurança. Escolha um carro com mais autonomia ou saia com a bateria mais cheia.</span></div>"); break; }
+      steps.push('<div class="step go"><span class="b">' + T.n(leg) + '</span><span>' + CID[i].n + " → <b>" + CID[next].n + "</b>: cerca de " + leg + " km.</span></div>");
+    }
+    if (!fail) steps.push('<div class="step end"><span class="b">✓</span><span>Chegada a <b>' + CID[d].n + "</b> com cerca de " + Math.max(0, Math.round(chg / range * 100)) + "% de bateria. Total: " + total + " km, " + (stops ? stops + (stops > 1 ? " paradas" : " parada") + " para recarregar." : "sem paradas.") + "</span></div>");
+    out.innerHTML = steps.join("") + '<p class="note">Conta conservadora: 85% da autonomia oficial na estrada e reserva de 15%.</p>';
+    if (map) {
+      if (hiLine) map.removeLayer(hiLine);
+      var seg = CID.slice(Math.min(o, d), Math.max(o, d) + 1).map(function (c) { return c.ll; });
+      hiLine = L.polyline(seg, { color: "#E46E16", weight: 7, opacity: .85 }).addTo(map);
+      map.fitBounds(hiLine.getBounds(), { padding: [50, 50] });
+    }
+  }
+  $("plan").addEventListener("submit", function (e) { e.preventDefault(); plan(); });
+  plan();
+})();
+</script>
+</body>
+</html>

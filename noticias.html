@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notícias e guias</title>
+<meta name="claude:search" content="Notícias do mercado de carros elétricos e híbridos no Brasil com links para as fontes, e guias práticos sobre recarga em casa, tipos de motorização, custo por km e viagens de elétrico no sudeste do Pará.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Figtree:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+
+<style>
+.news-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start;margin-top:26px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.feat{display:grid;grid-template-columns:1.1fr 1fr;gap:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);margin-bottom:20px}
+.feat .art{background:radial-gradient(90% 90% at 30% 30%,#F5A623 0%,#E46E16 40%,#0C4E33 100%);min-height:260px;display:grid;place-items:center;color:#fff;padding:24px;text-align:center}
+.feat .art b{font-family:var(--display);font-size:64px;font-weight:800;line-height:1}
+.feat .art span{font-weight:700;opacity:.9}
+.feat .tx{padding:24px;display:flex;flex-direction:column;gap:10px}
+.feat h2{font-size:26px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.item{display:flex;flex-direction:column;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.item h3{font-size:18px}
+.item p{color:var(--muted);font-size:15px}
+.src{margin-top:auto;font-size:13px;font-weight:700}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.guide{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.guide summary{list-style:none;cursor:pointer;padding:18px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary h3{font-size:18px}
+.guide summary .plus{flex:none;width:32px;height:32px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-weight:800;transition:transform .2s}
+.guide[open] summary .plus{transform:rotate(45deg)}
+.guide .body{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px;color:var(--ink);max-width:68ch}
+.guide .body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.aside-box{position:sticky;top:96px;display:flex;flex-direction:column;gap:16px}
+.mostread{list-style:none;margin:0;padding:0;counter-reset:n;display:flex;flex-direction:column;gap:12px}
+.mostread li{counter-increment:n;display:grid;grid-template-columns:30px 1fr;gap:10px;font-weight:600;font-size:15px}
+.mostread li::before{content:counter(n);font-family:var(--cond);font-weight:800;font-style:italic;font-size:26px;color:var(--orange-ink);line-height:1}
+@media (max-width:960px){.news-layout{grid-template-columns:1fr}.aside-box{position:static}}
+@media (max-width:640px){.feat{grid-template-columns:1fr}.list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+<div class="proto-bar">Protótipo acadêmico: Tupã Drive é um site fictício. Itens marcados como “exemplo” são ilustrativos.</div>
+<header class="site-header"><div class="container nav">
+<a class="brand" href="index.html" aria-label="Tupã Drive, página inicial"><img src="assets/logo-mark-96.png" alt="" width="40" height="40"><span class="wordmark"><span class="w1">TUPÃ</span> <span class="w2">DRIVE</span></span></a>
+<nav aria-label="Principal" style="display:contents"><ul class="nav-links"><li><a href="garagem.html">Garagem</a></li><li><a href="calculadora.html">Tupã Calc</a></li><li><a href="mapa.html">Mapa</a></li><li><a href="noticias.html" aria-current="page">Notícias</a></li><li><a href="clube.html">Clube Tupã</a></li><li><a href="frota.html">Frotas</a></li><li class="m-only"><a href="planos.html">Planos</a></li></ul></nav>
+<a class="btn btn-primary btn-sm nav-cta" href="planos.html">Assinar Tupã+</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-label="Abrir menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+<main id="conteudo">
+<div class="page-head">
+  <div class="container">
+    <div class="crumbs"><a href="index.html">Início</a><span>›</span><span>Notícias</span></div>
+    <h1>Notícias e guias</h1>
+    <p class="lead">O que está mudando no mercado de carros elétricos no Brasil, com link para cada fonte, e guias práticos para quem está começando.</p>
+  </div>
+</div>
+<div class="container news-layout">
+  <div>
+    <div class="filter-row" role="group" aria-label="Filtrar por assunto" id="nf">
+      <button type="button" class="chip" aria-pressed="true" data-v="">Tudo</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="Mercado">Mercado</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="Lançamentos">Lançamentos</button>
+      <button type="button" class="chip" aria-pressed="false" data-v="Guia">Guias</button>
+    </div>
+
+    <article class="feat" data-cat="Mercado">
+      <div class="art" aria-hidden="true"><div><b>1 milhão</b><br><span>de carros eletrificados no Brasil</span></div></div>
+      <div class="tx">
+        <div class="meta"><span class="tag">Mercado</span><span class="note">Setembro de 2026</span></div>
+        <h2>Brasil passa de 1 milhão de carros eletrificados</h2>
+        <p style="color:var(--muted)">A marca foi atingida em 24 de setembro, segundo a ABVE. Mais de um terço dessa frota foi emplacada só em 2026, sinal de que o carro com tração elétrica deixou de ser nicho. Os modelos 100% elétricos lideram as vendas do segmento neste ano.</p>
+        <a class="src" href="https://autopapo.com.br/curta/brasil-supera-1-milhao-de-carros-eletrificados-mais-de-um-terco-foi-vendido-em-2026/">Fonte: AutoPapo, com dados da ABVE ↗</a>
+      </div>
+    </article>
+
+    <div class="list" id="newsList">
+      <article class="item" data-cat="Mercado"><div class="meta"><span class="tag">Mercado</span><span class="note">Agosto de 2026</span></div><h3>Eletrificados já são 22 de cada 100 carros novos</h3><p>Em agosto, a participação dos carros com tração elétrica chegou a 22% das vendas de leves. Um ano antes, era 9,4%.</p><a class="src" href="https://autopapo.com.br/curta/brasil-supera-1-milhao-de-carros-eletrificados-mais-de-um-terco-foi-vendido-em-2026/">Fonte: AutoPapo / ABVE ↗</a></article>
+      <article class="item" data-cat="Mercado"><div class="meta"><span class="tag">Mercado</span><span class="note">Outubro de 2026</span></div><h3>ABVE projeta eletrificados com 30% das vendas em 2027</h3><p>Na mesma apresentação, a entidade apontou mais de 90 mil carros eletrificados rodando com motoristas de aplicativo, segundo a Aliança pela Mobilidade Sustentável.</p><a class="src" href="https://www.autodata.com.br/noticias/2026/10/20/abve-preve-que-eletrificados-alcancem-30-das-vendas-de-veiculos-leves-em-2027/138063/">Fonte: AutoData ↗</a></article>
+      <article class="item" data-cat="Mercado"><div class="meta"><span class="tag">Mercado</span><span class="note">Novembro de 2026</span></div><h3>100% elétricos passam de 187 mil emplacamentos no ano</h3><p>De janeiro a outubro foram 187.477 carros totalmente elétricos. Outubro teve leve queda sobre setembro, mas o ano segue em forte alta.</p><a class="src" href="https://garagem360.com.br/?p=323015">Fonte: Garagem360 / ABVE ↗</a></article>
+      <article class="item" data-cat="Mercado"><div class="meta"><span class="tag">Mercado</span><span class="note">Julho de 2026</span></div><h3>Primeiro semestre fecha com 215 mil eletrificados</h3><p>As vendas de elétricos e híbridos de janeiro a junho mais que dobraram em relação ao mesmo período de 2025, que teve 95.493 unidades.</p><a class="src" href="https://www.agazeta.com.br/motor/16-a-cada-100-veiculos-leves-vendidos-no-brasil-no-primeiro-semestre-de-2026-sao-eletrificados-0726">Fonte: A Gazeta ↗</a></article>
+      <article class="item" data-cat="Lançamentos"><div class="meta"><span class="tag">Lançamentos</span><span class="note">2026</span></div><h3>Geely EX2 chega com 289 km de autonomia</h3><p>O hatch tem tração traseira, 116 cv e bateria de 39,4 kWh, e vai de 0 a 100 km/h em 10,2 segundos. É um dos rivais diretos do Dolphin Mini.</p><a class="src" href="https://www.webmotors.com.br/wm1/testes/geely-ex2-um-novo-lider-no-pedaco">Fonte: Webmotors ↗</a></article>
+      <article class="item" data-cat="Lançamentos"><div class="meta"><span class="tag">Lançamentos</span><span class="note">2026</span></div><h3>Chevrolet Spark EUV fica R$ 15 mil mais barato</h3><p>O SUV elétrico compacto passou de R$ 159.990 para R$ 144.990, com 258 km de autonomia pelo Inmetro.</p><a class="src" href="https://www.encontracarros.com.br/?p=76178">Fonte: Encontra Carros ↗</a></article>
+      <article class="item" data-cat="Lançamentos"><div class="meta"><span class="tag">Lançamentos</span><span class="note">2026</span></div><h3>Dolphin Mini passa a ser produzido no Brasil</h3><p>Com a produção nacional, o elétrico mais vendido do país manteve o motor de 75 cv e a versão convencional ficou em R$ 118.990.</p><a class="src" href="https://www.motoragora.com.br/?p=195574">Fonte: Motor Agora ↗</a></article>
+    </div>
+
+    <h2 style="font-size:26px;margin:34px 0 14px" data-cat="Guia" class="guides-title">Guias Tupã</h2>
+    <div class="grid-2" style="gap:14px" id="guides">
+      <details class="guide" data-cat="Guia"><summary><div><span class="tag" style="margin-bottom:6px">Guia</span><h3>Recarga em casa: o que checar antes de instalar</h3></div><span class="plus" aria-hidden="true">+</span></summary>
+        <div class="body"><p>Carregar em casa é o jeito mais barato de abastecer um elétrico. Antes de instalar, um eletricista qualificado precisa conferir:</p>
+          <ul><li>Circuito exclusivo para o carregador, com disjuntor próprio no quadro.</li><li>Cabos com a bitola certa para a corrente do carregador.</li><li>Aterramento e dispositivo DR, como pede a NBR 5410.</li><li>Se o padrão de entrada da casa aguenta a carga extra.</li></ul>
+          <p>Na tomada comum, a recarga é lenta. Um carregador de parede (wallbox) de 7 kW recarrega a maioria dos compactos durante a noite.</p></div></details>
+      <details class="guide" data-cat="Guia"><summary><div><span class="tag" style="margin-bottom:6px">Guia</span><h3>Elétrico, híbrido, plug-in ou leve?</h3></div><span class="plus" aria-hidden="true">+</span></summary>
+        <div class="body"><ul><li><b>100% elétrico:</b> só bateria e motor elétrico. Recarrega na tomada.</li><li><b>Híbrido plug-in:</b> motor a combustão e bateria maior, que também carrega na tomada e roda dezenas de km só na eletricidade.</li><li><b>Híbrido (e híbrido flex):</b> recarrega sozinho, nas frenagens e pelo motor. Não vai na tomada.</li><li><b>Híbrido leve:</b> um pequeno sistema elétrico ajuda o motor a combustão e reduz um pouco o consumo.</li></ul></div></details>
+      <details class="guide" data-cat="Guia"><summary><div><span class="tag" style="margin-bottom:6px">Guia</span><h3>Como calcular o custo por km</h3></div><span class="plus" aria-hidden="true">+</span></summary>
+        <div class="body"><p>Divida o preço da energia ou do combustível pela eficiência do carro.</p><p><b>Elétrico:</b> R$ 1,00 por kWh ÷ 7,4 km/kWh = cerca de R$ 0,14 por km.</p><p><b>Flex na gasolina:</b> R$ 6,49 por litro ÷ 12,9 km/l = cerca de R$ 0,50 por km.</p><p>A Tupã Calc faz essa conta com os preços da sua cidade.</p><a class="btn btn-sm btn-primary" href="calculadora.html" style="align-self:flex-start">Abrir a Tupã Calc</a></div></details>
+      <details class="guide" data-cat="Guia"><summary><div><span class="tag" style="margin-bottom:6px">Guia</span><h3>Viagem de elétrico no sudeste do Pará</h3></div><span class="plus" aria-hidden="true">+</span></summary>
+        <div class="body"><p>De Canaã dos Carajás a Marabá são cerca de 235 km de estrada, passando por Parauapebas, Curionópolis e Eldorado dos Carajás.</p><ul><li>Na estrada, conte com uns 15% a menos de autonomia que o valor oficial.</li><li>Ar-condicionado no máximo e velocidade alta gastam mais bateria.</li><li>Planeje chegar com pelo menos 15% de carga.</li></ul><a class="btn btn-sm btn-primary" href="mapa.html" style="align-self:flex-start">Planejar no mapa</a></div></details>
+    </div>
+  </div>
+  <aside class="aside-box">
+    <div class="panel">
+      <h2 style="font-size:18px;margin-bottom:12px">Mais lidas</h2>
+      <ol class="mostread"><li>Brasil passa de 1 milhão de carros eletrificados</li><li>Como calcular o custo por km</li><li>Geely EX2 chega com 289 km de autonomia</li><li>Recarga em casa: o que checar</li></ol>
+      <p class="note" style="margin-top:12px">Ranking de exemplo.</p>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:18px">Boletim Tupã</h2>
+      <p style="color:var(--muted);font-size:15px;margin:6px 0 12px">As principais notícias da semana no seu e-mail.</p>
+      <form id="nl" class="field"><label for="nlE">Seu e-mail</label><input class="input" id="nlE" type="email" required placeholder="nome@email.com"><button class="btn btn-primary" type="submit" style="margin-top:8px">Quero receber</button><p class="note" id="nlMsg" aria-live="polite"></p></form>
+    </div>
+  </aside>
+</div>
+</main>
+<footer class="site-footer"><div class="container">
+<div class="foot-grid">
+<div class="foot-brand"><a class="brand" href="index.html"><img src="assets/logo-mark-96.png" alt="" width="40" height="40"><span class="wordmark"><span class="w1">TUPÃ</span> <span class="w2">DRIVE</span></span></a>
+<p style="margin-top:12px;max-width:36ch">A energia do Norte para quem dirige elétrico. Nascido em Canaã dos Carajás e Parauapebas, no Pará.</p>
+<p style="margin-top:10px;font-size:13px;color:#9FB8AA">Tupã é o deus do trovão na tradição tupi-guarani.</p></div>
+<div><h4>Explorar</h4><ul><li><a href="garagem.html">Garagem Tupã</a></li><li><a href="noticias.html">Notícias e guias</a></li></ul></div>
+<div><h4>Ferramentas</h4><ul><li><a href="calculadora.html">Tupã Calc</a></li><li><a href="mapa.html">Mapa de recarga</a></li><li><a href="frota.html">Tupã Frota</a></li></ul></div>
+<div><h4>Assinatura</h4><ul><li><a href="clube.html">Clube Tupã</a></li><li><a href="planos.html">Planos</a></li></ul></div>
+</div>
+<div class="foot-bottom"><span>tupadrive.com.br · projeto acadêmico fictício de Thiago Emanuel Matias Góes Silva (IFPA)</span><span>Fichas e preços aproximados, de referência (2026). Fotos: Wikimedia Commons, com crédito na ficha de cada carro.</span></div>
+</div></footer>
+<script src="assets/carros.js"></script>
+<script src="assets/site.js"></script>
+
+<script>
+(function () {
+  var T = window.TUPA;
+  var nf = document.getElementById("nf");
+  nf.addEventListener("click", function (e) {
+    var b = e.target.closest(".chip"); if (!b) return; var v = b.dataset.v;
+    nf.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    document.querySelectorAll("[data-cat]").forEach(function (el) { el.hidden = !!v && el.dataset.cat !== v; });
+    document.getElementById("newsList").hidden = v === "Guia";
+    document.getElementById("guides").hidden = !!v && v !== "Guia";
+  });
+  document.getElementById("nl").addEventListener("submit", function (e) { e.preventDefault(); document.getElementById("nlMsg").textContent = "Pronto! Este é um protótipo: nenhum dado foi enviado ou guardado."; });
+})();
+</script>
+</body>
+</html>
